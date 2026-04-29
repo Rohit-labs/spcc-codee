@@ -1,0 +1,73 @@
+import re
+
+
+def constant_folding(statement):
+    try:
+        left, right = statement.split("=")
+        right = right.strip()
+        # Regex: Digit -> Operator -> Digit
+        if re.match(r'^\d+\s*[\+\-\*/]\s*\d+$', right):
+            result = eval(right)
+            return f"{left.strip()} = {result}"
+    except:
+        pass
+    return statement
+
+def constant_propagation(statements):
+    constants = {}
+    optimized = []
+    for stmt in statements:
+        left, right = stmt.split("=")
+        left, right = left.strip(), right.strip()
+        # Replace variable names with known constant values
+        for var in constants:
+            right = right.replace(var, str(constants[var]))
+        
+        if right.isdigit():
+            constants[left] = int(right)
+        optimized.append(f"{left} = {right}")
+    return optimized
+
+def dead_code_elimination(statements):
+    used = set()
+    optimized = []
+    # Process backwards to find "Live" variables
+    for stmt in reversed(statements):
+        left, right = stmt.split("=")
+        left = left.strip()
+        # If variable is used later OR it's the last line, keep it
+        if left in used or stmt == statements[-1]:
+            optimized.append(stmt)
+            vars_used = re.findall(r'[a-zA-Z]+', right)
+            used.update(vars_used)
+    optimized.reverse()
+    return optimized
+
+def optimize_code(statements):
+    # This is the function that was "missing" in your error!
+    print("\n--- After Constant Folding ---")
+    folded = [constant_folding(s) for s in statements]
+    for i in folded: print(i)
+
+    print("\n--- After Constant Propagation ---")
+    propagated = constant_propagation(folded)
+    for i in propagated: print(i)
+
+    print("\n--- After Dead Code Elimination ---")
+    final = dead_code_elimination(propagated)
+    for i in final: print(i)
+
+# --- STEP 2: THE INPUT SECTION (RUNS LAST) ---
+
+n = int(input("Enter number of statements: "))
+statements = []
+print("Enter statements (e.g., a = 5):")
+for i in range(n):
+    statements.append(input())
+
+print("\nOriginal Code:")
+for s in statements:
+    print(s)
+
+# Now this will work because 'optimize_code' is defined above!
+optimize_code(statements)
