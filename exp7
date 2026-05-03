@@ -1,0 +1,67 @@
+goalList = []
+tab = []
+result = []
+
+def parSolution(count):
+    for i in range(count):
+        if goalList[i] != result[i]:
+            return False
+    return True
+
+def Onblock(index, count):
+    # If all goals matched
+    if count == len(goalList) + 1:
+        return True
+
+    # If index out of range
+    if index >= len(tab):
+        return False
+
+    block = tab[index]
+    result.append(block)
+
+    print("Current Result Stack:", result)
+
+    if parSolution(count):
+        print("✔ Partial solution matched")
+
+        tab.pop(index)
+
+        if Onblock(0, count + 1):
+            return True
+
+        # Backtrack
+        tab.insert(index, block)
+        result.pop()
+    else:
+        print("✖ Not matching, backtracking")
+        result.pop()
+
+    return Onblock(index + 1, count)
+
+def Ontab(problem):
+    while problem:
+        tab.append(problem.pop())
+
+def goal_stack_planning(problem):
+    Ontab(problem)
+
+    if Onblock(0, 1):
+        print("\nFinal Result:", result)
+    else:
+        print("\nNo solution found")
+
+if __name__ == "__main__":
+    print("Enter Goal State (space separated):")
+    goalList = input().split()
+
+    print("Enter Initial State (space separated):")
+    problem = input().split()
+
+    print("\nGoal vs Initial:")
+    for g, p in zip(goalList, problem):
+        print(g, "->", p)
+
+    goal_stack_planning(problem)
+
+    print("\nFinal Output:", result)
